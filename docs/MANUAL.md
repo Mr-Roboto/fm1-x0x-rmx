@@ -4,7 +4,14 @@ X0X turns the M-VAVE FM-1 into a groovebox: a 909, an 808, two 303s and a breakb
 all playing at once, in stereo. Each part can play its own pattern, you can arrange patterns
 into a song, record knob moves, and give single steps a sound and a chance of their own.
 
-This manual covers X0X-RMX v1.0.0 Stable, the fork of Charles Vestal's X0X. Successfully tested on a real M-VAVE FM-1. Hardware testing
+This manual covers **X0X-RMX v1.1.0 Stable**, with G.711 µ-law 909 cymbals,
+BREAK FILTER (LP/OFF/HP), ENV + KNOB default reset and USB project backup/restore.
+The maintainer reports successful physical RC2 validation and approved publication.
+See the [release notes](RELEASE_1.1.0.md) and [hardware record](FM1_TEST_1.1.0_RC2.md).
+The v1.0.1 hardware results and saved-direction compatibility notice remain in
+its [historical release notes](RELEASE_1.0.1.md).
+
+X0X-RMX is a fork of Charles Vestal's X0X. **v1.0.0 Stable** was successfully tested on a real M-VAVE FM-1. Hardware testing
 confirmed the regular update, retained patterns/user breaks, restored manual startup patterns,
 pattern chains and a twelve-minute musical run without reported problems. USB audio with
 iPad/AudioShare was confirmed successful, as was real-device operation of the sequencer,
@@ -94,10 +101,10 @@ The emulator uses browser audio rather than the FM-1's physical audio, USB, MIDI
 battery and processor cores. It does not expose the hardware MIDI/USB-audio interfaces.
 Successful browser playback does not validate physical FM-1 performance or installation.
 
-**Install/update:** [Install X0X-RMX v1.0.0](https://mr-roboto.github.io/fm1-x0x-rmx/install/)
-with Chrome or Edge, or [download x0x-1.0.0.fwsc](https://mr-roboto.github.io/fm1-x0x-rmx/firmware/x0x-1.0.0.fwsc).
-The [GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.0.0) includes
-release notes and a SHA-256 checksum. The tested product identity is FM-1_9010000.
+**Install/update:** [Install X0X-RMX v1.1.0](https://mr-roboto.github.io/fm1-x0x-rmx/install/)
+with Chrome or Edge, or [download x0x-1.1.0.fwsc](https://mr-roboto.github.io/fm1-x0x-rmx/firmware/x0x-1.1.0.fwsc).
+The [GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.1.0) includes
+release notes and a SHA-256 checksum. The tested product identity is FM-1_987010100.
 Upstream X0X and Felucca installers install their respective firmware, not X0X-RMX.
 
 The existing command-line installer, update loader and recovery tools are retained.
@@ -153,10 +160,10 @@ page. SEQ, EDIT and ARP show the part you choose with ALGORITHM.
 | PRESETS | The next pattern: on a part's screen for that part only, on HOME for all five. |
 | ALGORITHM | The part: 909, 808, 303A, 303B or BREAK. In a list, it changes the value. |
 | OCT-, OCT+ | The steps, 16 at a time (1–16 … 49–64). On HOME and SONG, patterns 1–16 or 17–32. On the 303 keyboard, the octave. In a generator, mutate or write a new pattern. |
-| KNOB 1–4 | The four values at the bottom of the screen. Each click is one step, however quickly you turn a few; spin and they speed up. |
+| KNOB 1–4 | The four values at the bottom of the screen. Each click is one step, however quickly you turn a few; spin and they speed up. Hold ENV and turn one to reset it to its defined parameter default (v1.1.0). |
 | FX | The reverb and the delay. |
 | SEL | Everything on this screen as a list, including the settings on no page (see Lists). In a question, yes. |
-| ENV | Hold while pressing keys: an accent. |
+| ENV | Hold while pressing keys: an accent. Hold and turn KNOB 1–4 to reset that parameter to its default (v1.1.0). |
 | LFO | The mixer and the master. Hold while pressing keys: a slide. |
 | EDIT | The selected part's sound. The keys still write its steps. |
 | GLO | The settings. Press again to close. |
@@ -412,8 +419,18 @@ drive type (off, soft or RAT) and tuning controls, with unchanged ranges and def
 ACCDEC sets accented-note decay (30–3000 ms). DRVTYPE chooses Off, Soft or RAT;
 DRIVE on VOICE sets the amount (0–127), with 0 bypassing drive. TUNE sets the reference pitch,
 not the pattern transpose. SEL lists these with the page parameters in the same order; only VOLUME remains under
-**MORE**. SEQ has the line's LENGTH (1–64 steps), RATE, DIRECTION (forward, reverse,
-ping-pong or random) and TRANSPOSE. Each 303's level, pan and sends are on the mixer (LFO).
+**MORE**. SEQ has the line's LENGTH (1–64 steps), RATE, DIRECTION and TRANSPOSE.
+Direction choices are **FWD → REV → MREV → PING → RND**. FWD plays forwards; REV starts
+at the last step and plays backwards. **MREV (Musical Reverse)** starts at step 1, then
+plays the remaining steps backwards: `1 → 16 → 15 → … → 2 → 1` for length 16.
+It follows the configured length, including 1–64 steps: length 8 plays
+`1 → 8 → 7 → … → 2 → 1`; length 1 repeats step 1. PING and RND retain their
+ping-pong and random traversal. Each 303's level, pan and sends are on the mixer (LFO).
+
+**Saved direction compatibility in v1.0.1:** the stored values are now
+0 FWD, 1 REV, 2 MREV, 3 PING, 4 RND. There is no migration: v1.0.0 patterns saved
+as PING (2) play MREV, and those saved as RND (3) play PING. Select the desired
+direction again and save. FWD and REV retain their values. The pattern layout is unchanged.
 
 **Morph (experimental Wave 3).** Pick 303A or 303B with ALGORITHM, press EDIT and turn SELECT
 to VOICE. Set WAVE to Morph with KNOB 2, then move to EXTRA and use KNOB 1 to change MORPH.
@@ -434,7 +451,9 @@ While Morph is sounding, changes slew over at most about 5 ms. Setting it while 
 idle settles immediately.
 
 **One Morph voice at a time.** If 303A uses Morph, a Morph selection on 303B is rejected and B
-keeps its prior accepted Wave. Rejection is silent; there is no warning banner.
+keeps its prior accepted Wave. A rejected user selection through the WAVE knob or
+SEL parameter list briefly shows exactly **MORPH IN USE** in the header, above the
+normal value readout. Playback, motion and project loading do not show this warning.
 The same applies with A and B reversed. The other voice is not
 forced to change. Set the current owner to Saw or Square before selecting Morph on the other
 voice. A rejected choice does not become active later when the owner releases it; make a new
@@ -585,7 +604,10 @@ In SEL's list: PHRASE, the length of a phrase (2, 4, 8 or 16 bars, or off), and 
 LENGTH, how often a new slice is chosen (every 1/4 bar to every 8 bars).
 
 **The loops.** EDIT has LOOP A, LOOP B, B CHANCE (the chance of switching to loop B in the last
-bar of a phrase; with PHRASE off, in any bar) and PITCH; LEVEL is in SEL's list. Loops follow the
+bar of a phrase; with PHRASE off, in any bar) and PITCH. In v1.1.0, press EDIT again
+for the SOUND page: FILTER and LEVEL. FILTER is OFF in the middle; turn left for a low-pass,
+right for a high-pass. High-pass filtering can leave a loop's hats while the 909 or 808 supplies
+the kick and snare. Older projects load with this filter OFF. Loops follow the
 tempo by playing faster or slower, so their pitch follows it too, as on a sampler; PITCH shifts it
 on top. X0X comes with two loops of its own, 909 GR and 808 GR, rendered by its own 909 and 808 engines at build time
 (two bars each, 96 BPM, mono 22,050 Hz, 4-bit IMA ADPCM); loops you
@@ -678,7 +700,7 @@ Remix mappings are Bank A–P / Pattern 1–16.
    Stopped changes apply immediately. Start playback to hear the chosen mapping.
 
 **A1** is the neutral sequential mapping, even with REMIX ON. New patterns default to
-A1/OFF. On a 303, Remix acts only with DIRECTION = Forward. Reverse, Ping-Pong and Random
+A1/OFF. On a 303, Remix acts only with DIRECTION = Forward. Reverse, Musical Reverse (MREV), Ping-Pong and Random
 retain their existing playback; the Remix selection remains stored. Orb-style musical
 reverse is not implemented.
 
@@ -979,6 +1001,30 @@ when migrated. The TB-3PO scale-index and Morph-default caveats above still appl
 
 </details>
 
+<details><summary>USB project backup and restore</summary>
+
+Use the [USB backup page](https://mr-roboto.github.io/fm1-x0x-rmx/backup/) in
+Chrome or Edge with Web MIDI/SysEx access, or use the Python CLI:
+`python3 tools/x0x_backup.py backup FILE.x0b` / `restore FILE.x0b`.
+Both use the same RMX protocol and compatible files. See the
+[implementation and compatibility guide](DEV_1.1.0_USB_BACKUP.md).
+
+A backup holds saved settings, sounds, patterns, song and motion, including
+Remix, MREV, Morph and BREAK FILTER. Grids' written patterns are included;
+its session-only generator controls and Undo history are not. Uploaded break
+loops and panel calibration are not included or overwritten. Keep loop WAVs
+separately. Stop playback before backup to include unsaved edits; during
+playback only saved data is sent and omitted edits are flagged.
+
+Restore replaces the project and requires stopped playback. Select the file,
+then answer **RESTORE FROM USB?** on the FM-1: **SEL** accepts, **HOME** cancels.
+Only supported **RMX-profile** files are accepted; standard X0X and other
+firmware backups are incompatible. Do not rename or relabel them to convert
+them. Older supported RMX sound revisions load through the existing migrations,
+including BREAK FILTER OFF. Restored projects start a new Undo history.
+
+</details>
+
 <details><summary>Performance: how hard the FM-1 is working</summary>
 
 GLO > PERFORMANCE shows how hard the FM-1 is working, updated every second: the audio load and
@@ -1112,7 +1158,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/charlesvestal/fm1-x0x/ma
    `fm1-rescue` folder in your home folder, and asks before it writes anything.
 4. Type **yes** and press Return. Don't unplug anything until it says it's restarting the FM-1.
    The FM-1 then starts into its original firmware. To install X0X-RMX afterwards, use the
-   checksum-verified v1.0.0 Stable package and its public installer.
+   checksum-verified v1.1.0 Stable package and its public installer.
 
 The script downloads M-VAVE's FM-1 V15 firmware and JieLi's flash loader, and checks both against
 known fingerprints. It writes only the firmware area of the memory, never the bootloader or the
@@ -1191,6 +1237,7 @@ in SEL's list; the rest are its sound pages.
 | A length, B length | 1/4, 1/2, 1, 2, 4 or 8 bars |
 | Level | 0–127 |
 | Pitch | -12 to +12 semitones |
+| Filter (v1.1.0) | LP 100%–1%, OFF, HP 1%–100% |
 
 </details>
 

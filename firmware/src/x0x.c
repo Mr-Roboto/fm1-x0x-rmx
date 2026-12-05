@@ -38,7 +38,7 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 #endif
 #define FELUCCA_UAC X0X_UAC
 #ifndef FELUCCA_ID
-#define FELUCCA_ID "FM-1_900"     /* package identity (tools/build.py) */
+#define FELUCCA_ID "FM-1_987"     /* X0X-RMX development identity (tools/build.py) */
 #endif
 #include "usb.c"
 #ifndef X0X_TRS
@@ -130,4 +130,6 @@ static void ota_commit(const uint8_t *parm)
 #include "app/project.c"
 #include "app/ui.c"
 #include "app/editor.c"
+#include "app/backup_check.c"
+#include "backup.c"               /* the project to a file and back, over USB (hooks: main_fm1.c) */
 #include "app/main_fm1.c"

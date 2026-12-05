@@ -24,6 +24,10 @@ run() {
     fi
 }
 W="-O2 -ffp-contract=off -Wall -Wextra -Wdouble-promotion -Werror"
+run drum-mulaw python3 tests/host/run_drum_mulaw.py
+run break-filter sh tests/host/run_break_filter.sh
+run env-reset sh tests/host/run_env_reset.sh
+run backup sh tests/host/run_backup.sh
 run tb3po sh tests/host/run_tb3po.sh
 run drum-generator sh tests/host/run_drum_gen.sh
 run drum-generator-project sh tests/host/run_drum_gen_project.sh
@@ -65,6 +69,7 @@ for t in drum909 drum808 bass303 breaks; do
     fi
 done
 run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/storage_test"
+run identity python3 tests/identity_test.py
 # the update path, against the firmware package (Felucca's tests; needs ./build.sh)
 if [ -f "$PKG" ]; then
     run ota-entry sh -c "$CC -o $OUT/ota_test tests/ota_test.c && $OUT/ota_test $PKG"

@@ -24,6 +24,13 @@ from make_site import product_of, strip_module  # noqa: E402  (Felucca's: the pa
 REPO = "https://github.com/Mr-Roboto/fm1-x0x-rmx"
 UPSTREAM = "https://github.com/charlesvestal/fm1-x0x"
 
+
+def is_release_identity(product):
+    # Retain historical package support; neither development identity is publishable.
+    return (re.fullmatch(r"FM-1_(?:987[0-9]{6}|9(?:[0-9]{2}|[0-9]{6}))", product) is not None
+            and product not in ("FM-1_900", "FM-1_987"))
+
+
 LANDING = """<!doctype html>
 <html lang="en">
 <head>
@@ -81,7 +88,10 @@ a { color: var(--accent); }
 line generator, and a breakbeat player, all running at once, with patterns, a song mode and
 recorded knob moves. This independent fork adds Orb-inspired Remix for 909, 808, 303A and 303B,
 Grids MAP/EUCLID drum generation with NEW/MUTATE, FILL, OFFSET, CHAOS and Undo,
-extended TB-3PO, a 303 Morph waveform, and additional color schemes and UI improvements.</p>
+extended TB-3PO, a 303 Morph waveform, and additional color schemes and UI improvements.
+v1.0.1 adds Musical Reverse (MREV), an independent firmware identity and the MORPH IN USE warning.
+v1.1.0 adds G.711 µ-law 909 cymbal compression, BREAK FILTER (LP/OFF/HP),
+ENV + KNOB parameter reset and USB project backup/restore.</p>
 <figure class="hero">
   <a href="emu/"><img src="manual/img/p82/01-overview-cream.png" width="3120" height="2175"
     alt="X0X-RMX browser emulator in Cream &amp; Lilac, showing a 909 pattern and the Device color selector" loading="lazy"></a>
@@ -146,7 +156,7 @@ separately from your project. GLO → SCHEME controls LCD colors independently.<
 <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita and contributors,
 Hügelton Instruments. Grids by Emilie Gillet / Mutable Instruments; MAP arithmetic cross-checked
 against DEADACTIVE's Hortator. See the <a href="manual/#s19">complete credits</a> and
-<a href="__REPO__/blob/orb-remix/LICENSING.md">licensing notices</a>.</p>
+<a href="__REPO__/blob/__SOURCE_REF__/LICENSING.md">licensing notices</a>.</p>
 <p class="small">An independent fork without implied endorsement by the original author.
 M-VAVE, FM-1, TR-808, TR-909 and TB-303 are trademarks of their owners; no affiliation or endorsement.</p>
 </main>
@@ -167,12 +177,17 @@ No firmware package, download or installation controls are available here.</p>
 </main></body></html>"""
 
 
-def site_doc_links(page):
+def site_doc_links(page, firmware_name=None, source_ref="dev/independent-firmware-identity"):
     """Resolve repository Markdown links without confusing them with Pages routes."""
     def link(match):
         url = match.group(1)
         site = "https://mr-roboto.github.io/fm1-x0x-rmx/"
         if url.startswith(site):
+            # Historical download links stay public when that package is absent
+            # from a documentation preview or a different future release.
+            if url.startswith(site + "firmware/") and url[len(site + "firmware/"):] not in (
+                    firmware_name, (firmware_name + ".sha256") if firmware_name else None):
+                return match.group(0)
             return 'href="../' + url[len(site):] + '"'
         if ":" in url or url.startswith("#"):
             return match.group(0)
@@ -188,14 +203,17 @@ def site_doc_links(page):
             source = (Path("docs") / path).as_posix()
             if path.startswith("../"):
                 source = path[3:]
-            target = REPO + "/blob/orb-remix/" + source
+            target = REPO + "/blob/" + source_ref + "/" + source
             if fragment:
                 target += "#" + fragment
         return 'href="' + target + '"'
     return re.sub(r'href="([^"<>]+)"', link, page)
 
 
-def main(out, pkg=None, version=None):
+def main(out, pkg=None, version=None, experimental_backup=False):
+    if experimental_backup and pkg is not None:
+        raise SystemExit("experimental backup is available in local previews only")
+    stable_backup = pkg is not None and version == "1.1.0"
     out = Path(out).resolve()
     # Never recursively remove an arbitrary destination or leave stale firmware in a preview.
     build = (SRC / "build").resolve()
@@ -219,8 +237,11 @@ def main(out, pkg=None, version=None):
         pkg = Path(pkg)
         raw = pkg.read_bytes()
         product = product_of(raw)
-        if not re.fullmatch(r"FM-1_9(\d\d|\d{6})", product) or product == "FM-1_900":
+        if not is_release_identity(product):
             raise SystemExit(f"{pkg}: identity {product!r}: requires a release build")
+        if version == "1.1.0" and (len(raw) != 609680 or product != "FM-1_987010100" or
+                hashlib.sha256(raw).hexdigest() != "b343c135779c1de933d655236b14628103816036e170d65faed706aba620dcaa"):
+            raise SystemExit("v1.1.0 requires the exact hardware-tested RC2 package")
         if b"FELUCCA-LOADER-1" not in raw:
             raise SystemExit(f"{pkg}: no update loader in it")
         name = f"x0x-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
@@ -259,23 +280,51 @@ def main(out, pkg=None, version=None):
     shutil.copytree(SRC / "docs" / "img" / "new", out / "new" / "img" / "new")
     for section in ("manual", "new"):
         doc = out / section / "index.html"
-        doc.write_text(site_doc_links(doc.read_text(encoding="utf-8")), encoding="utf-8")
-    status = "Documentation-only preview of X0X-RMX v1.0.0 Stable, successfully tested on real M-VAVE FM-1 hardware. This preview excludes the firmware package and installer; use the official release for installation."
+        doc.write_text(site_doc_links(doc.read_text(encoding="utf-8"), name,
+                       "dev/v1.1.0-usb-backup" if experimental_backup else ("v" + version if pkg is not None else "dev/independent-firmware-identity")), encoding="utf-8")
+    status = "Documentation-only preview of X0X-RMX v1.0.1 Stable. This preview excludes the firmware package and installer; use the official release for installation."
     install = '<a href="install/"><strong>Firmware release status</strong><span>Package-free local preview; use the official Stable release.</span></a>'
     download = ""
     if pkg is not None:
         status = "X0X-RMX " + html.escape(version) + " Stable, successfully tested on a real M-VAVE FM-1. Hardware update, pattern/sample retention, startup patterns, chain playback, a twelve-minute musical run and USB audio with iPad/AudioShare were confirmed successful."
+        if version == "1.0.1":
+            status = ("X0X-RMX v1.0.1 Stable, successfully tested on a real M-VAVE FM-1. "
+                      "Hardware checklist items 1–8 passed, including MREV, Remix restoration, "
+                      "both MORPH warnings, save/restart and existing project/user-sample data. "
+                      "Stable operation had no audible dropouts or unexpected interruptions. "
+                      "External MIDI clock/dedicated extended performance and physical interrupted-update recovery were not tested. "
+                      "Saved-direction compatibility: old PING becomes MREV; old RND becomes PING. Reselect and save affected directions.")
+        if version == "1.1.0":
+            status = ("X0X-RMX v1.1.0 Stable. The maintainer reports successful physical FM-1 "
+                      "installation, two-core operation, PERFORMANCE benchmark, BREAK FILTER, "
+                      "ENV reset, 909 cymbals, USB backup/restore, HOME cancellation and "
+                      "project/user-sample persistence, with no audio glitches or regressions. "
+                      "For upgrades from v1.0.0: old PING becomes MREV; old RND becomes PING. "
+                      "Reselect and save affected directions.")
         install = '<a href="install/"><strong>Install ' + html.escape(version) + '</strong><span>Chrome or Edge, Web MIDI.</span></a>'
         download = ('<a href="firmware/' + name + '"><strong>Download ' + name + '</strong></a>'
                     + '<a href="firmware/' + name + '.sha256"><strong>SHA-256 checksum</strong></a>'
                     + '<a href="' + REPO + '/releases/tag/v' + html.escape(version)
                     + '"><strong>GitHub release ' + html.escape(version) + '</strong></a>')
     landing = LANDING.replace("__STATUS__", status).replace("__INSTALL__", install).replace("__DOWNLOAD__", download)
-    (out / "index.html").write_text(landing.replace("__REPO__", REPO).replace("__UPSTREAM__", UPSTREAM), encoding="utf-8")
+    source_ref = "dev/v1.1.0-usb-backup" if experimental_backup else ("v" + version if pkg is not None else "dev/independent-firmware-identity")
+    (out / "index.html").write_text(landing.replace("__REPO__", REPO).replace("__UPSTREAM__", UPSTREAM)
+                                   .replace("__SOURCE_REF__", source_ref), encoding="utf-8")
     (out / "emu").mkdir()
     for asset in ("index.html", "worklet.js", "x0x.wasm", "favicon.svg", "build-info.json"):
         shutil.copy(emu / asset, out / "emu" / asset)
     (out / ".nojekyll").write_text("")
+    if experimental_backup or stable_backup:
+        (out / "backup").mkdir()
+        shutil.copy(SRC / "web" / "backup" / "index.html", out / "backup" / "index.html")
+        landing = out / "index.html"
+        text = landing.read_text(encoding="utf-8")
+        label = "USB project backup" if stable_backup else "Experimental project backup"
+        description = ("Chrome or Edge. Saved project data; back up user loops separately."
+                       if stable_backup else "Development firmware only. Saved project data, not user samples or calibration.")
+        text = text.replace('</nav>', '<a href="backup/"><strong>' + label + '</strong><span>'
+                            + description + '</span></a></nav>', 1)
+        landing.write_text(text, encoding="utf-8")
     print(f"site: {out}: index.html, emu/, manual/, new/, breaks/, install/; " +
           ("installation reserved, no firmware" if pkg is None else f"validated-release package {name}"))
 
@@ -285,9 +334,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--preview", metavar="OUT_DIR")
     mode.add_argument("--validated-release", nargs=3, metavar=("PKG", "VERSION", "OUT_DIR"))
+    parser.add_argument("--experimental-backup", action="store_true",
+                        help="include the unpublished development backup page (off by default)")
     args = parser.parse_args()
     if args.preview:
-        main(args.preview)
+        main(args.preview, experimental_backup=args.experimental_backup)
     else:
         pkg, version, out = args.validated_release
-        main(out, pkg, version)
+        main(out, pkg, version, experimental_backup=args.experimental_backup)

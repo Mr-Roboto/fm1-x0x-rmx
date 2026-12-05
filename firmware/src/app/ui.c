@@ -60,6 +60,7 @@ typedef struct {
     uint8_t enc_run[NE];               /* quick detents in a row (acceleration waits for a spin) */
     char msg[28];
     uint32_t msg_until;
+    uint32_t wave_rejected;            /* last audio-consumed user Wave rejection */
     int8_t touched;                    /* knob cell being turned (4 = tempo), -1 none */
     uint32_t touch_until;
     uint8_t overlay;
@@ -187,7 +188,7 @@ typedef struct { uint8_t kind, a, b, c; } pref_t;
 #define NONE PR(R_NONE, 0, 0, 0)
 
 static const char *const RATE_N[] = {"1/16", "1/16T", "1/32", "1/8T"};
-static const char *const DIR_N[] = {"FWD", "REV", "PING", "RND"};
+static const char *const DIR_N[] = {"FWD", "REV", "MREV", "PING", "RND"};
 static const char *const ONOFF_N[] = {"OFF", "ON"};
 static const char *const BANK_N[] = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"};
 static const char *const APPLY_N[] = {"STEP", "BEAT", "BAR", "LOOP"};
@@ -220,7 +221,7 @@ static const char *const KEYSOUND_N[] = {"STOPPED", "ALWAYS"};
 static const char *const LIGHTS_N[] = {"OFF", "ON", "KEYS"};   /* ON: the keys, and the unlit buttons glow */
 static const x0x_param_t SEQ_P[NSQ] = {
     {"SWING", 100, 0, 0}, {"LENGTH", NSTEPS - 1, 15, 0}, {"RATE", 3, 0, RATE_N}, {"LENGTH", NSTEPS - 1, 15, 0},
-    {"RATE", 3, 0, RATE_N}, {"DIR", 3, 0, DIR_N}, {"TRANSP", 48, 24, 0}, {"TEMPO", 255, 105, 0},
+    {"RATE", 3, 0, RATE_N}, {"DIR", NDIRS - 1, 0, DIR_N}, {"TRANSP", 48, 24, 0}, {"TEMPO", 255, 105, 0},
     {"ACCENT", 127, 88, 0}, {"CLOCK OUT", 1, 1, ONOFF_N}, {"NOTES OUT", 1, 0, ONOFF_N}, {"SCHEME", NSCHEMES - 1, SCHEME_WHITE_LILAC, SCHEME_N},
     {"LIGHTS", 2, 1, LIGHTS_N}, {"KEY SOUND", 1, 0, KEYSOUND_N},
     {"AUTOSAVE", 1, 1, ONOFF_N},
@@ -649,6 +650,16 @@ static void pref_value_of(pref_t r, int v, char *num, char *unit)
             put_s(num, t);
             return;
         }
+        if (r.a == T_BRK && r.c == 2) {                  /* the break's FILTER, as the master's: OFF, LP 40%, HP 20% */
+            int a = v < 60 ? (60 - v) * 100 / 60 : v > 68 ? (v - 68) * 100 / 59 : 0;
+            if (!a)
+                put_s(num, "OFF");
+            else {
+                put_i(put_s(num, v < 60 ? "LP " : "HP "), a);
+                put_s(unit, "%");
+            }
+            return;
+        }
         if (r.a == T_MIX) {
             if (r.c == 0) {                              /* level: 100 = 0 dB, square law */
                 if (!v)
@@ -887,7 +898,7 @@ static void build_pages(void)
             pg_grp = GR_PAT;                           /* (its groove and retrigs: SEQ) */
             add_page("LOOPS", PR(R_BRKSLOT, 0, 0, 0), PR(R_BRKSLOT, 1, 0, 0), PR(R_BRKSET, 0, 0, BRK_BCHANCE),
                      PR(R_ENG, T_BRK, 0, 1));
-            more(PR(R_ENG, T_BRK, 0, 0));
+            add_page("SOUND", PR(R_ENG, T_BRK, 0, 2), PR(R_ENG, T_BRK, 0, 0), NONE, NONE);   /* FILTER (#14), LEVEL */
         }
         break;
     case V_GEN:
@@ -1214,6 +1225,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         if (is_303()) { L("HOLD + KEY: AN ACCENT"); if (kbd) L("WRITING: + OCT: A REST"); }
         else if (is_drum()) { L("HOLD + WHITE KEY: ACCENT"); L("HOLD + BLACK KEY: LOUD HIT"); }
         else L("HOLD + KEY: AN ACCENT");
+        L("HOLD + KNOB: ITS DEFAULT");
         break;
     case B_LFO:
         L("THE MIXER AND THE MASTER"); L("AGAIN: THE NEXT PAGE");
@@ -1431,12 +1443,13 @@ static void drum_generate(int up)
 /* SAVE while playing waits for the stop: writing the flash stops the audio (the code and the samples
  * are read from it, and a 4 KB erase takes tens of ms) */
 static uint8_t save_wait;
+static uint8_t save_hold;              /* USB backup pins saved object copies */
 static void save_project(void)
 {
     int rc;
-    if (seq.playing || seq.req_stop) {
+    if (seq.playing || seq.req_stop || save_hold) {
         save_wait = 1;
-        say("SAVES WHEN STOPPED", 0);
+        say(save_hold ? "SAVES AFTER THE BACKUP" : "SAVES WHEN STOPPED", 0);
         return;
     }
     save_wait = 0;
@@ -2002,7 +2015,11 @@ static void turn_ref(pref_t r, int e, int knob)
         e = e > 0 ? 1 : -1;                          /* a switch: one detent, one position */
     else
         e = accel(knob, e, d->max);
-    pref_set(r, pref_get(r) + e);
+    if (r.kind == R_ENG && r.a == T_303 && r.c == BASS303_WAVE) {
+        mark_dirty();
+        engine_bass_wave_user(r.b, pref_get(r) + e);
+    } else
+        pref_set(r, pref_get(r) + e);
     motion_touch(r);
 }
 
@@ -2683,7 +2700,20 @@ static void input(void)
             motion_forget(pg.r[cur_page()][i]);
             continue;
         }
-        turn_ref(pg.r[cur_page()][i], e, EN_K1 + (int)i);
+        if (ui.btn & (1u << B_ENV)) {                   /* ENV + knob: back to its power-on value (#19) */
+            pref_t r = pg.r[cur_page()][i];
+            const x0x_param_t *d = pref_desc(r);
+            ui.btn_used |= 1u << B_ENV;
+            if (d && r.kind != R_ACT && pref_get(r) != d->def) {
+                if (r.kind == R_ENG && r.a == T_303 && r.c == BASS303_WAVE) {
+                    mark_dirty();
+                    engine_bass_wave_user(r.b, d->def);
+                } else
+                    pref_set(r, d->def);
+                motion_touch(r);
+            }
+        } else
+            turn_ref(pg.r[cur_page()][i], e, EN_K1 + (int)i);
         ui.touched = (int8_t)i;
         ui.touch_until = plat_ms() + 900u;
     }
@@ -4273,6 +4303,7 @@ void ui_init(void)
     ui.touched = -1;
     ui.overlay = O_NONE;
     ui.outline_ok = 0;
+    ui.wave_rejected = eng_wave_rejected;
     ui.global_sel = ui.global_top = 0;
     scheme_set((uint32_t)settings_scheme(&proj.set), proj.set.palette);
     for (i = 0; i < 4; i++)
@@ -4289,6 +4320,8 @@ void ui_init(void)
 static void autosave(void)
 {
     uint32_t now = plat_ms();
+    if (save_hold)
+        return;
     if (save_wait && !seq.playing && !seq.req_stop) { /* SAVE pressed while playing: now */
         save_project();
         return;
@@ -4316,6 +4349,10 @@ void ui_frame(void)
     uint32_t i;
     engine_sync_sound(&proj.sound);
     input();
+    if (ui.wave_rejected != eng_wave_rejected) {
+        ui.wave_rejected = eng_wave_rejected;
+        say("MORPH IN USE", 0);
+    }
     undo_tick();
     autosave();
     perf_test_tick();
@@ -4337,3 +4374,43 @@ void ui_frame(void)
 void ui_input_only(void) { engine_sync_sound(&proj.sound); input(); }
 int ui_dirty(void) { return ui.dirty != 0; }
 void ui_say(const char *a, const char *b) { say(a, b); }
+
+/* ---- backup and restore over USB (backup.c) ---- */
+/* a backup, stopped: what is not saved yet saved first (the flash is what it sends); ui_dirty() after it says
+ * whether it worked */
+void ui_flush(void)
+{
+    if (!seq.playing && !seq.req_stop && ui.dirty && project_save() == 0) {
+        ui.dirty = 0;
+        save_wait = 0;
+    }
+}
+void ui_hold_saves(int on) { save_hold = (uint8_t)(on != 0); }
+void ui_redraw(void)
+{
+    int i;
+    lcd_fill(0, 0, 240, 240, C_BLACK);
+    for (i = 0; i < 4; i++)
+        blit_hash[i] = 0;
+}
+/* a restore wrote the project: all of it from the flash again, as at power-on (stopped: a restore is refused while
+ * playing); undo starts over from it */
+void app_restored(void)
+{
+    project_forget_saved();
+    if (project_load() != 0)
+        project_defaults();                      /* (as at power-on: a project that does not load whole) */
+    engine_apply_sound(&proj.sound);
+    seq.bpm = (float)proj.set.bpm_x10 / 10.0f;
+    seq.accent_q7 = proj.set.accent_q7;
+    project_apply_io();
+    engine_motion_reset();
+    engine_brk_loops();
+    save_wait = 0;
+    ui.dirty = 0;
+    ui.song_sel = 0;
+    ui.rec = 0;
+    seq.song_on = seq.song_rec = 0;       /* queued MIDI must not inherit armed song recording */
+    ui_redraw();
+    ui_init();
+}

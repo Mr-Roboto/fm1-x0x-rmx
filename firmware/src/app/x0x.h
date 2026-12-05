@@ -19,10 +19,11 @@
 #define PROJ_MAGIC 0x50305830u           /* "0X0P" */
 #define PROJ_FORMAT 1u
 #define PROJ_STEREO 2u
-#define PROJ_SND_REV 4u                  /* 1: the 909 SD has a DECAY pot (index 3; LEVEL.. moved up one);
+#define PROJ_SND_REV 5u                  /* 1: the 909 SD has a DECAY pot (index 3; LEVEL.. moved up one);
                                           * 2: the master's one-knob COMP and FILTER, the delay's TAPE;
                                           * 3: the 909 BD has sends (REV, DLY at 8, 9; PAN moved to 10);
-                                          * 4: the 808 BD too (REV, DLY at 7, 8; PAN moved to 9) */
+                                          * 4: the 808 BD too (REV, DLY at 7, 8; PAN moved to 9);
+                                          * 5: the break's FILTER (pot 2, 64 = off; was unused, 0) */
 
 typedef struct {
     uint32_t magic, format;
@@ -90,3 +91,9 @@ void ui_frame(void);
 void ui_input_only(void);
 int ui_dirty(void);
 void ui_say(const char *a, const char *b);
+/* backup and restore over USB (backup.c) */
+void ui_flush(void);                     /* stopped: the unsaved changes saved now (a backup takes the flash's) */
+void ui_hold_saves(int on);              /* 1: no save until 0 (a backup streams the flash) */
+void ui_redraw(void);                    /* the whole screen drawn again at the next frame */
+void project_forget_saved(void);         /* invalidate cached saved-object hashes after external restore */
+void app_restored(void);                 /* a restore wrote the project: loaded again, as at power-on */

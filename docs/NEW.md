@@ -1,9 +1,62 @@
 # X0X-RMX version history
 
-X0X-RMX v1.0.0 is the first official Stable release. See the [manual](MANUAL.md),
-[GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.0.0),
+X0X-RMX v1.1.0 is the current Stable release; v1.0.0 and v1.0.1 remain available historically. See the [manual](MANUAL.md),
+[GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.1.0),
 [installer](https://mr-roboto.github.io/fm1-x0x-rmx/install/) and
 [public emulator](https://mr-roboto.github.io/fm1-x0x-rmx/emu/).
+
+## 1.1.0 · Stable · 18 October 2026
+
+Exactly four new features:
+
+- G.711 µ-law compression for the TR-909 cymbal samples.
+- BREAK FILTER with LP/OFF/HP operation.
+- ENV + KNOB parameter reset.
+- USB project backup/restore through Chrome/Edge Web MIDI and the Python CLI.
+
+The exact hardware-tested RC2 package is published unchanged. The maintainer
+reports successful operation, two cores, benchmark, filter/reset/cymbals,
+USB backup/restore, HOME cancellation and project/sample/persistence checks,
+with no audio glitches or regressions. See the [release notes](RELEASE_1.1.0.md)
+and [RC2 hardware record](FM1_TEST_1.1.0_RC2.md).
+
+Use the [USB backup page](https://mr-roboto.github.io/fm1-x0x-rmx/backup/).
+Only RMX-compatible files are accepted. User loops require separate backup;
+calibration, Undo history and session-only Grids controls are excluded.
+Restore requires explicit confirmation on the FM-1. The historical
+v1.0.0-to-v1.0.1 direction-number warning below still applies.
+
+## 1.1.0 · RC1 · hardware validation pending
+
+The development candidate adds G.711 µ-law storage for built-in 909 cymbals,
+BREAK FILTER (LP/OFF/HP), and ENV + KNOB 1–4 reset to descriptor defaults.
+Existing project layouts and v1.0.1 direction values remain intact; older
+projects initialize BREAK Filter to OFF. This candidate is not a public release.
+See [original RC1 notes, exact package and checksum](RELEASE_1.1.0_RC1.md) and the
+[short FM-1 validation checklist](FM1_TEST_1.1.0.md).
+
+## 1.0.1 · Stable · 18 October 2026
+
+- Independent firmware identity: `FM-1_987010001` in both the package and USB response.
+  The official v1.0.0 package, identity and SHA-256 are unchanged.
+- Five 303 directions in order: **FWD → REV → MREV → PING → RND**. MREV starts
+  at step 1, then traverses the remaining configured steps backwards. It bypasses
+  Remix while preserving its selection and ON state; Forward restores Remix.
+- **Compatibility change:** stored values are 0 FWD, 1 REV, 2 MREV, 3 PING, 4 RND.
+  No direction migration is performed. Existing v1.0.0 PING patterns (2) now use
+  MREV; existing RND patterns (3) now use PING. Reselect the desired direction
+  and save. Storage sizes and layouts remain unchanged.
+- A user WAVE selection rejected by the single-MORPH rule shows exactly
+  **MORPH IN USE**, through either the knob or SEL parameter list. The rejected
+  voice retains its accepted waveform. Motion and loading remain silent.
+- Hardware checklist items 1–8 passed on a real M-VAVE FM-1, including save/restart
+  and existing project/user-sample data. Stable operation had no audible dropouts
+  or unexpected interruptions. External MIDI clock/dedicated extended performance
+  testing and physical interrupted-update recovery were not performed. Publication
+  is explicitly approved with these limitations. No upstream X0X changes are
+  included; those are reserved for v1.1.0.
+
+See [v1.0.1 release notes and validation](RELEASE_1.0.1.md).
 
 ## 1.0.0 · Stable · 16 October 2026
 

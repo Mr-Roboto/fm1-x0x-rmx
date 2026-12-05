@@ -5,8 +5,8 @@ a stereo groovebox with a **909**, an **808**, two **303s**, a **breakbeat playe
 knob motion, reverb, tape delay and master compression.
 
 **Latest published release: [X0X-RMX v1.1.0 Stable](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.1.0).**
-The maintainer completed successful physical FM-1 validation, including USB project backup/restore,
-and reported no audio glitches or regressions.
+The maintainer approved the release after testing it on a physical FM-1, including USB project
+backup/restore, and reported no audio glitches or regressions.
 
 **[USB Project Backup & Restore](https://mr-roboto.github.io/fm1-x0x-rmx/backup/)** —
 create and restore project backups in **Chrome or Edge through Web MIDI/SysEx**.
@@ -29,14 +29,14 @@ v1.1.0 adds four features:
 
 **Release source for developers:** use the published **[v1.1.0 tag](https://github.com/Mr-Roboto/fm1-x0x-rmx/tree/v1.1.0)**
 (commit `a4e78f3a6e16fa310b7614e5876d07e16a0020f9`). The default branch,
-`orb-remix`, contains older firmware source; this README update does not bring its code up to v1.1.0.
+`orb-remix`, includes this release.
 See the [v1.1.0 release notes](https://github.com/Mr-Roboto/fm1-x0x-rmx/blob/v1.1.0/docs/RELEASE_1.1.0.md)
 and [physical validation record](https://github.com/Mr-Roboto/fm1-x0x-rmx/blob/v1.1.0/docs/FM1_TEST_1.1.0_RC2.md).
 
 **Saved-direction compatibility for upgrades from v1.0.0:** v1.0.1 introduced
 FWD=0, REV=1, MREV=2, PING=3, RND=4 without direction migration. Old PING becomes
-MREV; old RND becomes PING. Reselect and save affected directions. Projects already
-using v1.0.1 keep their direction values.
+MREV; old RND becomes PING. Reselect the desired direction and save affected patterns.
+The storage layout is unchanged. Projects already using v1.0.1 keep their direction values.
 
 ![X0X-RMX browser emulator in Cream & Lilac, with a 909 pattern and Device color selector](docs/img/p82/01-overview-cream.png)
 
@@ -55,6 +55,8 @@ This fork adds:
 - **Six LCD color schemes**, plus **Cream & Lilac**, **Classic Dark**, **Sunset Orange** and **Pink Lilac** device finishes
   in the browser emulator.
 
+v1.1.0 retains Remix, MREV, Morph, TB-3PO, Grids and the existing engines.
+
 Charles' hosted emulator, installer and releases belong to upstream and do not contain this fork.
 
 - **Project website:** [X0X-RMX](https://mr-roboto.github.io/fm1-x0x-rmx/)
@@ -70,7 +72,7 @@ You can also [build and preview the website locally](docs/PAGES.md).
 
 - [Published v1.1.0 release source](https://github.com/Mr-Roboto/fm1-x0x-rmx/tree/v1.1.0)
 - [Current online manual](https://mr-roboto.github.io/fm1-x0x-rmx/manual/) and [version history](https://mr-roboto.github.io/fm1-x0x-rmx/new/)
-- Older branch-local [manual](docs/MANUAL.md) and [history](docs/NEW.md)
+- Branch-local [manual](docs/MANUAL.md) and [version history](docs/NEW.md)
 - [Remix specification](docs/REMIX_DESIGN.md)
 - [Drum generator documentation](docs/DRUM_GENERATOR_CORE.md)
 - [TB-3PO scale reference (German)](docs/TB3PO_SCALES.md)

@@ -1,18 +1,81 @@
 # X0X-RMX website, local previews and deployment records
 
-X0X-RMX v1.0.0 Stable is approved for the [project website](https://mr-roboto.github.io/fm1-x0x-rmx/),
+## v1.1.0 Stable publication
+
+On 18 October 2026 the maintainer explicitly approved v1.1.0 Stable, including
+USB project backup/restore, after successful physical RC2 validation. Use the
+exact RC2 package (609,680 bytes, identity `FM-1_987010100`, SHA-256
+`b343c135779c1de933d655236b14628103816036e170d65faed706aba620dcaa`)
+without rebuilding or repackaging. The generator pins these bytes for v1.1.0.
+
+Production generation:
+
+```sh
+python3 tools/make_pages.py --validated-release build/v1.1.0-rc2/x0x-1.1.0-rc2-b343c135779c.fwsc 1.1.0 build/v1.1.0-stable/site
+python3 tests/pages_test.py build/v1.1.0-stable/site --release-1.1.0
+```
+
+This approved production mode includes `/backup/` with unchanged strict RMX
+identity/profile validation, linked from the landing page, manual and emulator.
+The existing RC2 WASM is reused with its original build-info, without claiming
+a new binary build. Its SHA-256 is
+`dd928725ceeac30b3cd630067dcbc17631f3a6f03f0d6045ab381df5ca1fbfb8`.
+Emulator HTML is updated to identify Stable and link to USB backup.
+
+Overlay reviewed generated output on a separate checkout descending from
+`origin/gh-pages` (`bf8454a02bc74dbcf7b1f8fecd1ad249234b8db7` at preparation).
+Preserve historical firmware, checksums, documentation, release metadata and
+unrelated site assets. Commit and push normally, without force. Keep main
+unchanged. Verify public routes, exact package/WASM bytes, installer metadata,
+backup RMX protocol, historical downloads and emulator audio/controls.
+See [hardware observations](FM1_TEST_1.1.0_RC2.md) and [release notes](RELEASE_1.1.0.md).
+
+Prepublication verification passed: seven-page static link/anchor checks; exact
+RC2 package/app/USB identity inspection; live Hub identity/parser audit; backup
+browser-protocol transcript and rejection tests; headless Chromium installer
+readiness, backup page, routes, package/WASM checksums and functioning emulator
+audio/controls with no page errors. Browser automation requested no MIDI access
+and performed no hardware transfer. This release task rebuilt no firmware or
+WASM. The earlier RC2 suite remains 82 groups, 0 failures, 2 unavailable external
+reference skips; it was not rerun as a firmware build during publication.
+
+## Historical v1.0.1 publication record
+
+
+X0X-RMX v1.0.1 Stable is explicitly approved for the [project website](https://mr-roboto.github.io/fm1-x0x-rmx/),
 [web installer](https://mr-roboto.github.io/fm1-x0x-rmx/install/),
-[firmware download](https://mr-roboto.github.io/fm1-x0x-rmx/firmware/x0x-1.0.0.fwsc) and
-[GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.0.0).
-The hardware-tested package is unchanged; its SHA-256 and confirmed test scope are recorded in
-[RELEASE_1.0.0.md](RELEASE_1.0.0.md) and [P9_FM1_TEST.md](P9_FM1_TEST.md).
-Separate FULL/FOLLOWS KNOB hardware results are not claimed or required for publication.
-The emulator remains the tested P9 WASM, with updated release text only.
+[firmware download](https://mr-roboto.github.io/fm1-x0x-rmx/firmware/x0x-1.0.1.fwsc) and
+[GitHub release](https://github.com/Mr-Roboto/fm1-x0x-rmx/releases/tag/v1.0.1).
+The hardware-tested v1.0.1 package is unchanged, identity `FM-1_987010001`, SHA-256
+`42190c2dffbda6d89807e40b68dd8d2426ef502fa3848dc47bb1af37e34a2fd3`.
+Hardware checklist items 1–8 passed; external MIDI clock/dedicated extended performance
+and physical interrupted-update recovery were not tested. The maintainer accepts these
+limitations for this release. See [RELEASE_1.0.1.md](RELEASE_1.0.1.md) and
+[FM1_TEST_1.0.1.md](FM1_TEST_1.0.1.md). Reuse the validated v1.0.1 WASM artifact;
+do not rebuild the physical firmware. Preserve the original emulator build provenance.
 
 Publish by an ordinary commit descending from the current `gh-pages` head. Preserve history,
 never force-push and keep `main` unchanged. Retain package identity/loader checks and verify the
 public firmware hash, active installer metadata, routes and emulator after deployment.
 The historical preparation and deployment records below describe their respective earlier stages.
+
+## v1.0.1 Stable publication preparation
+
+The maintainer explicitly authorized the v1.0.1 GitHub release/tag, unchanged tested
+firmware, Pages, manual and Web MIDI installer on 18 October 2026. Generated with
+`python3 tools/make_pages.py --validated-release build/x0x-1.0.1.fwsc 1.0.1 OUT_DIR`.
+The existing Pages checks were run with v1.0.1's pinned identity/checksum; historical
+v1.0.0 validation scripts and records were retained unchanged. Local Chromium checks
+passed: exact package/checksum and WASM, English installer ready without MIDI access,
+all page routes, current manual features, and live emulator audio/controls.
+
+The validated v1.0.1 WASM was reused without recompilation: SHA-256
+`0b9873d2ba0a216c62f6c7cdc73b8cc0ab14158b34388f16ef4fabe539044a82`.
+Its original build-info records base revision `7c40f5b` plus the then-uncommitted
+v1.0.1 implementation; that provenance is preserved, not relabeled as a fresh build.
+The updated HTML identifies v1.0.1 Stable. Deployment release metadata separately
+identifies the final release commit. Preserve historical v1.0.0 files when overlaying
+the generated output onto the existing `gh-pages` history; do not delete unrelated assets.
 
 ## Historical P7 public state
 

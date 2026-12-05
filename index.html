@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X0X-RMX for the FM-1</title>
+<title>X0X-RMX for the FM-1 and RemoteFM1</title>
 <meta name="description" content="Independent X0X fork: Orb Remix, Grids MAP/EUCLID, extended TB-3PO and 303 Morph.">
 <link rel="icon" href="emu/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +45,37 @@ p.small { color: var(--muted); font-size: .9rem; }
 .performance-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 8px; background: #211d29; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 a { color: var(--accent); }
+.downloads { --violet: #62428a; --button: #62428a; margin: 0 0 2rem; scroll-margin-block: 1.25rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .downloads { --violet: #ceb5f4; } }
+:root[data-theme="dark"] .downloads { --violet: #ceb5f4; }
+.downloads header { margin: 0 0 1rem; }
+.downloads h2, .downloads h3, .downloads h4 { font-family: "Barlow Semi Condensed", "Barlow", sans-serif; line-height: 1.15; }
+.downloads h2 { font-size: 2rem; margin: 0; }
+.downloads header p { margin: .25rem 0 0; color: var(--violet); font-size: 1.2rem; }
+.platform { border: 1px solid var(--rule); border-radius: 10px; padding: 1.25rem; margin-top: .75rem; background: var(--card); }
+.platform h3 { font-size: 1.5rem; margin: 0; }
+.platform h3 span { white-space: nowrap; }
+.platform p { margin: .5rem 0 .85rem; }
+.platform a { color: var(--violet); text-underline-offset: .15em; }
+.platform a:focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+.download-links { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; }
+.download-links .primary { display: inline-block; padding: .5rem .95rem; border-radius: 6px; background: var(--button); color: #fff; font-weight: 600; text-decoration: none; }
+.download-links .primary:hover { text-decoration: underline; }
+.remote-intro { display: grid; grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); align-items: center; gap: 1.25rem; }
+.remote-intro img { display: block; width: 100%; height: auto; }
+.platform .filename, .file-info { font-size: .9rem; color: var(--muted); }
+.platform .filename { margin: .3rem 0 0; }
+.platform h4 { font-size: 1.2rem; margin: 1.25rem 0 .4rem; }
+.platform ol { padding-left: 1.3rem; margin: .25rem 0 1rem; }
+.platform li + li { margin-top: .3rem; }
+.file-info { border-top: 1px solid var(--rule); padding-top: .7rem; }
+.file-info p { margin: 0 0 .35rem; }
+.file-info code { display: block; overflow-wrap: anywhere; font: .85rem/1.5 ui-monospace, monospace; color: var(--ink); }
+@media (max-width: 470px) {
+  .remote-intro { grid-template-columns: 1fr; gap: .9rem; }
+  .remote-intro img { width: min(100%, 12rem); }
+  .platform { padding: 1rem; }
+}
 </style>
 </head>
 <body>
@@ -65,6 +96,42 @@ ENV + KNOB parameter reset and USB project backup/restore.</p>
   <figcaption>The default Cream &amp; Lilac exterior, shown with the WHITE LILAC LCD scheme. Play it with mouse, touch or keyboard.</figcaption>
 </figure>
 <div class="status">X0X-RMX v1.1.0 Stable. The maintainer reports successful physical FM-1 installation, two-core operation, PERFORMANCE benchmark, BREAK FILTER, ENV reset, 909 cymbals, USB backup/restore, HOME cancellation and project/user-sample persistence, with no audio glitches or regressions. For upgrades from v1.0.0: old PING becomes MREV; old RND becomes PING. Reselect and save affected directions.</div>
+<section class="downloads" id="downloads" aria-labelledby="downloads-title">
+  <header>
+    <h2 id="downloads-title">X0X-RMX 1.1.0</h2>
+    <p>One instrument. Two platforms.</p>
+  </header>
+  <article class="platform" aria-labelledby="hardware-title">
+    <h3 id="hardware-title">FM-1 Hardware</h3>
+    <p>Install on your M-VAVE FM-1 with Chrome or Edge, or download the firmware file.</p>
+    <div class="download-links">
+      <a class="primary" href="install/">Open web installer</a>
+      <a href="firmware/x0x-1.1.0.fwsc" download>Download .fwsc</a>
+      <a href="firmware/x0x-1.1.0.fwsc.sha256">SHA-256</a>
+    </div>
+  </article>
+  <article class="platform" aria-labelledby="remote-title">
+    <div class="remote-intro">
+      <img src="media/x0x-rmx-preview-a.png" width="512" height="512" alt="X0X-RMX groovebox in violet and lilac" loading="lazy">
+      <div>
+        <h3 id="remote-title">RemoteFM1 <span>— iPad &amp; iPhone</span></h3>
+        <p>Play X0X-RMX in the standalone app or load RemoteFM1 as an AUv3 instrument in your host.</p>
+        <div class="download-links"><a class="primary" href="firmware/x0x-rmx-1.1.0.rfm1" download>Download .rfm1</a></div>
+        <p class="filename">x0x-rmx-1.1.0.rfm1</p>
+      </div>
+    </div>
+    <h4>Install in RemoteFM1</h4>
+    <ol>
+      <li>Get <a href="https://apps.apple.com/app/remotefm1/id6827935496">RemoteFM1 on the App Store</a> and save the .rfm1 download to Files.</li>
+      <li>Open RemoteFM1. Under <strong>Firmware</strong>, tap <strong>Add firmware file…</strong> and choose the downloaded file.</li>
+      <li>Select <strong>X0X-RMX</strong> under <strong>Imported</strong>. It is also available in the RemoteFM1 AUv3 instrument.</li>
+    </ol>
+    <div class="file-info">
+      <p><strong>SHA-256</strong> <code>1f5af9739e579ec4c0f2068eea9268ce3fce44bc01eaa8a649e2a22162b868ae</code></p>
+      <a href="firmware/x0x-rmx-1.1.0-rfm1-source.tar.gz" download>Download source, including the RemoteFM1 adapter</a>
+    </div>
+  </article>
+</section>
 <nav class="ways" aria-label="Explore X0X-RMX">
   <a href="emu/"><strong>Try it in the browser</strong><span>The current X0X-RMX sources compiled for the browser, with sound. Mouse, touch or keyboard; no FM-1 needed.</span></a>
   <a href="install/"><strong>Install 1.1.0</strong><span>Chrome or Edge, Web MIDI.</span></a>
